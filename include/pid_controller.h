@@ -14,6 +14,9 @@ public:
     // Cập nhật động hệ số nếu cần tinh chỉnh thực nghiệm
     void setTunings(float kp, float ki, float kd, float tf);
 
+    // Cập nhật giới hạn đầu ra (ví dụ giới hạn PWM tối đa khi thử nghiệm trên sàn)
+    void setOutputLimits(float outMin, float outMax);
+
 private:
     float _kp;
     float _ki;

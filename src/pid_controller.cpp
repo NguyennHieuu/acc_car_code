@@ -20,6 +20,11 @@ void PIDController::setTunings(float kp, float ki, float kd, float tf) {
     _tf = tf;
 }
 
+void PIDController::setOutputLimits(float outMin, float outMax) {
+    _outMin = outMin;
+    _outMax = outMax;
+}
+
 float PIDController::compute(float setpoint, float measurement, float dt) {
     if (dt <= 0.0f) return 0.0f;
 

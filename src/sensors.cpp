@@ -4,12 +4,14 @@
 
 namespace {
     volatile uint32_t g_pulseCount = 0;
+    volatile uint32_t g_totalPulses = 0;
     volatile uint32_t g_lastPulseMicros = 0;
 
     void IRAM_ATTR encoderISR() {
         uint32_t now = micros();
         if (now - g_lastPulseMicros >= ENCODER_DEBOUNCE_US) {
-            g_pulseCount++;
+            g_pulseCount = g_pulseCount + 1;
+            g_totalPulses = g_totalPulses + 1;
             g_lastPulseMicros = now;
         }
     }
@@ -20,12 +22,21 @@ bool SensorManager::begin() {
     pinMode(PIN_ENCODER, INPUT_PULLUP);
     attachInterrupt(digitalPinToInterrupt(PIN_ENCODER), encoderISR, RISING);
 
-    // Khởi tạo cảm biến ToF VL53L1X qua I2C
+    // Khởi tạo bus I2C ổn định cho VL53L1X và OLED
     Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL);
-    Wire.setClock(400000); // Fast Mode I2C 400kHz
+    Wire.setClock(100000);
+    delay(50);
+
+    // Kiểm tra cảm biến VL53L1X có phản hồi tại địa chỉ 0x29 không
+    Wire.beginTransmission(0x29);
+    if (Wire.endTransmission() != 0) {
+        _tofReady = false;
+        return false;
+    }
 
     _tof.setTimeout(50);
     if (!_tof.init()) {
+        _tofReady = false;
         return false;
     }
 
@@ -34,10 +45,12 @@ bool SensorManager::begin() {
     _tof.setMeasurementTimingBudget(33000);
     _tof.startContinuous(33);
 
+    _tofReady = true;
     return true;
 }
 
 void SensorManager::updateDistance() {
+    if (!_tofReady) return;
     if (_tof.dataReady()) {
         uint16_t rawMm = _tof.read(false);
         if (_tof.ranging_data.range_status == VL53L1X::RangeValid) {
@@ -70,4 +83,19 @@ void SensorManager::updateSpeed(float dt, int8_t motorDirection) {
 
     // Lọc thông thấp tốc độ để tránh giật khâu P/I vòng trong
     _velocityMS = 0.65f * _velocityMS + 0.35f * signedVel;
+}
+
+uint32_t SensorManager::getTotalPulses() const {
+    noInterrupts();
+    uint32_t total = g_totalPulses;
+    interrupts();
+    return total;
+}
+
+void SensorManager::resetEncoder() {
+    noInterrupts();
+    g_pulseCount = 0;
+    g_totalPulses = 0;
+    interrupts();
+    _velocityMS = 0.0f;
 }

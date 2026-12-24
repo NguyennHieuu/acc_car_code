@@ -71,4 +71,12 @@ constexpr uint32_t PWM_FREQ_HZ     = 20000;  // 20 kHz (triệt tiêu tiếng r�
 constexpr uint8_t  PWM_RES_BITS    = 10;     // Độ phân giải 10-bit (0 - 1023)
 constexpr uint16_t PWM_MAX_DUTY    = 1023;
 
+// =========================================================================
+// 6. WI-FI TELEMETRY & BỘ ĐỆM GHI LOG RAM (KHÔNG DÂY CHO SLIDE BÁO CÁO)
+// =========================================================================
+constexpr const char* WIFI_AP_SSID  = "SmartCar_ACC";
+constexpr const char* WIFI_AP_PASS  = "12345678";
+constexpr uint16_t LOG_MAX_SAMPLES  = 1500;  // 1500 mẫu @ 50Hz = 30 giây dữ liệu liên tục
+constexpr uint8_t  PIN_START_BUTTON = 0;     // Nút BOOT trên ESP32 để bật/tắt nhanh không cần điện thoại
+
 #endif // CONFIG_H
